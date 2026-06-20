@@ -1,0 +1,169 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Coris IA Program - DynamoDB Tables and S3 Bucket for Legal Signatures'
+
+Resources:
+  # Tabla de códigos de acceso
+  AccessCodesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: coris-access-codes
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: codeId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: codeId
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      Tags:
+        - Key: Project
+          Value: Coris-IA
+        - Key: Purpose
+          Value: Access-Codes
+
+  # Tabla de sesiones
+  SessionsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: coris-sessions
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: sessionToken
+          AttributeType: S
+      KeySchema:
+        - AttributeName: sessionToken
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      Tags:
+        - Key: Project
+          Value: Coris-IA
+        - Key: Purpose
+          Value: Sessions
+
+  # Tabla de logs de acceso
+  AccessLogsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: coris-access-logs
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: logId
+          AttributeType: S
+        - AttributeName: email
+          AttributeType: S
+        - AttributeName: timestamp
+          AttributeType: S
+      KeySchema:
+        - AttributeName: logId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: email-timestamp-index
+          KeySchema:
+            - AttributeName: email
+              KeyType: HASH
+            - AttributeName: timestamp
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      Tags:
+        - Key: Project
+          Value: Coris-IA
+        - Key: Purpose
+          Value: Access-Logs
+
+  # Tabla de aceptaciones legales
+  AcceptancesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: coris-acceptances
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: acceptanceId
+          AttributeType: S
+        - AttributeName: email
+          AttributeType: S
+        - AttributeName: timestamp
+          AttributeType: S
+      KeySchema:
+        - AttributeName: acceptanceId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: email-timestamp-index
+          KeySchema:
+            - AttributeName: email
+              KeyType: HASH
+            - AttributeName: timestamp
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      Tags:
+        - Key: Project
+          Value: Coris-IA
+        - Key: Purpose
+          Value: Legal-Acceptances
+
+  # Bucket S3 para firmas digitales (encriptado)
+  SignaturesBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: coris-legal-signatures
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: TransitionToIA
+            Status: Enabled
+            Transitions:
+              - TransitionInDays: 90
+                StorageClass: STANDARD_IA
+      Tags:
+        - Key: Project
+          Value: Coris-IA
+        - Key: Purpose
+          Value: Legal-Signatures
+        - Key: Confidential
+          Value: 'true'
+
+Outputs:
+  AccessCodesTableName:
+    Description: Nombre de la tabla de códigos de acceso
+    Value: !Ref AccessCodesTable
+    Export:
+      Name: !Sub '${AWS::StackName}-AccessCodesTable'
+
+  SessionsTableName:
+    Description: Nombre de la tabla de sesiones
+    Value: !Ref SessionsTable
+    Export:
+      Name: !Sub '${AWS::StackName}-SessionsTable'
+
+  AccessLogsTableName:
+    Description: Nombre de la tabla de logs
+    Value: !Ref AccessLogsTable
+    Export:
+      Name: !Sub '${AWS::StackName}-AccessLogsTable'
+
+  AcceptancesTableName:
+    Description: Nombre de la tabla de aceptaciones
+    Value: !Ref AcceptancesTable
+    Export:
+      Name: !Sub '${AWS::StackName}-AcceptancesTable'
+
+  SignaturesBucketName:
+    Description: Nombre del bucket de firmas
+    Value: !Ref SignaturesBucket
+    Export:
+      Name: !Sub '${AWS::StackName}-SignaturesBucket'

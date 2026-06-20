@@ -1,0 +1,53 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DynamoDBAccess",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:PutItem",
+        "dynamodb:GetItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:Query",
+        "dynamodb:Scan"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:010436990493:table/coris-access-codes",
+        "arn:aws:dynamodb:us-east-1:010436990493:table/coris-sessions",
+        "arn:aws:dynamodb:us-east-1:010436990493:table/coris-access-logs",
+        "arn:aws:dynamodb:us-east-1:010436990493:table/coris-acceptances",
+        "arn:aws:dynamodb:us-east-1:010436990493:table/coris-access-logs/index/*",
+        "arn:aws:dynamodb:us-east-1:010436990493:table/coris-acceptances/index/*"
+      ]
+    },
+    {
+      "Sid": "SESAccess",
+      "Effect": "Allow",
+      "Action": [
+        "ses:SendEmail",
+        "ses:SendRawEmail"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "S3SignaturesAccess",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:PutObjectAcl"
+      ],
+      "Resource": "arn:aws:s3:::coris-legal-signatures/*"
+    },
+    {
+      "Sid": "CloudWatchLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:us-east-1:010436990493:log-group:/aws/lambda/coris-*:*"
+    }
+  ]
+}

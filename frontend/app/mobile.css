@@ -1,0 +1,37 @@
+/* Mobile adjustments - prevent content from overlapping with header */
+@media (max-width: 640px) {
+  .screen.pad,
+  .screen.pad.anim-screen,
+  div.screen.pad {
+    padding-top: 6rem !important;
+    padding-bottom: 14rem !important; /* Extra espacio para ver botones al final */
+  }
+
+  .back-btn-global,
+  button.back-btn-global {
+    position: fixed !important;
+    top: 0.6rem !important; /* Más arriba, pegado al top */
+    bottom: auto !important;
+    right: 0.6rem !important; /* Lado DERECHO para no chocar con logo */
+    left: auto !important;
+    padding: 0.4rem 0.7rem !important; /* Más compacto */
+    font-size: 0.7rem !important; /* Texto más pequeño */
+    z-index: 200 !important;
+    border-width: 1.5px !important;
+  }
+
+  /* Asegurar que todas las pantallas con scroll lleguen hasta el final */
+  .screen-scroll,
+  .screen.screen-scroll,
+  div.screen.screen-scroll {
+    min-height: 100vh !important;
+    padding-bottom: 14rem !important;
+  }
+
+  /* Asegurar que el contenido interno también tenga espacio */
+  .mxw,
+  .mxw-m,
+  .mxw-s {
+    padding-bottom: 4rem !important;
+  }
+}

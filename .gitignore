@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# AWS
+*.zip
+lambda.zip
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporal
+/tmp/
+*.tmp
+
+# Secrets
+.env
+.env.local
+secrets.json
+credentials.json
+
+# Build
+dist/
+build/
+
+# Test
+coverage/
+.nyc_output/
